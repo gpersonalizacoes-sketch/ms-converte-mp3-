@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conversor de Áudio para MP3</title>
+  <meta name="description" content="Converta WAV, FLAC, WMA, AAC, OGG, M4A e outros formatos para MP3 gratuitamente, direto no navegador." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+
+  <!-- Fonte (opcional: se estiver offline, usa a fonte do sistema) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Fundo decorativo -->
+  <div class="bg-blobs" aria-hidden="true">
+    <span class="blob blob--blue"></span>
+    <span class="blob blob--purple"></span>
+  </div>
+
+  <!-- ===================== CABEÇALHO ===================== -->
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="./" aria-label="Página inicial">
+        <span class="brand__logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
+        </span>
+        <span class="brand__name">Audio<strong>MP3</strong></span>
+      </a>
+      <span class="badge-private">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+        100% no seu navegador
+      </span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ===================== HERO ===================== -->
+    <section class="hero">
+      <h1 class="hero__title">Conversor de Áudio para <span class="gradient-text">MP3</span></h1>
+      <p class="hero__subtitle">Converta seus arquivos de áudio gratuitamente, com rapidez e qualidade.</p>
+    </section>
+
+    <!-- ===================== FERRAMENTA ===================== -->
+    <section class="tool card" aria-label="Conversor">
+      <!-- Área de arrastar e soltar (também é clicável / acessível por teclado) -->
+      <div id="dropzone" class="dropzone" role="button" tabindex="0"
+           aria-label="Arraste seu arquivo aqui ou clique para selecionar">
+        <input id="fileInput" type="file" multiple hidden
+               accept=".wav,.wma,.aac,.flac,.ogg,.oga,.opus,.m4a,.mp3,.aif,.aiff,.amr,.ac3,.wv,.ape,.mka,.caf,.au,.mp2,.webm,.mp4,.mov,.mkv,audio/*" />
+        <div class="dropzone__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+        </div>
+        <p class="dropzone__title">Arraste seu arquivo aqui ou clique para selecionar.</p>
+        <p class="dropzone__hint">WAV, WMA, AAC, FLAC, OGG, M4A, OPUS, AIFF, AMR e outros · até 500 MB por arquivo</p>
+        <span class="btn btn--primary dropzone__btn" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="12" y1="18" x2="12" y2="12" /><line x1="9" y1="15" x2="15" y2="15" /></svg>
+          Selecionar arquivos
+        </span>
+      </div>
+
+      <!-- Mensagem de status (lida por leitores de tela) -->
+      <div id="statusBar" class="status" role="status" aria-live="polite" hidden>
+        <span class="status__icon" aria-hidden="true"></span>
+        <span id="statusText" class="status__text"></span>
+      </div>
+
+      <!-- Painel exibido somente depois que arquivos forem adicionados -->
+      <div id="workspace" class="workspace" hidden>
+        <!-- Qualidade -->
+        <fieldset class="quality">
+          <legend class="quality__legend">Qualidade do MP3</legend>
+          <div class="quality__options">
+            <label class="q-option">
+              <input type="radio" name="bitrate" value="128" />
+              <span class="q-option__box"><strong>128 kbps</strong><small>Menor arquivo</small></span>
+            </label>
+            <label class="q-option">
+              <input type="radio" name="bitrate" value="192" />
+              <span class="q-option__box"><strong>192 kbps</strong><small>Boa qualidade</small></span>
+            </label>
+            <label class="q-option">
+              <input type="radio" name="bitrate" value="256" />
+              <span class="q-option__box"><strong>256 kbps</strong><small>Alta qualidade</small></span>
+            </label>
+            <label class="q-option">
+              <input type="radio" name="bitrate" value="320" checked />
+              <span class="q-option__box"><strong>320 kbps</strong><small>Máxima qualidade</small></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Lista de arquivos -->
+        <div class="files">
+          <div class="files__head">
+            <h2 class="files__title">Arquivos <span id="fileCount" class="pill">0</span></h2>
+            <button id="addMoreBtn" class="btn btn--ghost btn--sm" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+              Adicionar mais
+            </button>
+          </div>
+          <ul id="fileList" class="file-list"></ul>
+        </div>
+
+        <!-- Ações -->
+        <div class="actions">
+          <button id="clearBtn" class="btn btn--ghost" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>
+            Limpar lista
+          </button>
+          <div class="actions__right">
+            <button id="downloadAllBtn" class="btn btn--success" type="button" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+              Baixar todos
+            </button>
+            <button id="cancelBtn" class="btn btn--danger" type="button" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" /></svg>
+              Cancelar
+            </button>
+            <button id="convertBtn" class="btn btn--primary btn--lg" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10" /><polyline points="1 20 1 14 7 14" /><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" /></svg>
+              Converter para MP3
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== COMO FUNCIONA ===================== -->
+    <section class="features" aria-label="Como funciona">
+      <article class="feature">
+        <span class="feature__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg></span>
+        <h3>Privado e seguro</h3>
+        <p>Seus arquivos nunca saem do seu dispositivo. A conversão é feita localmente com FFmpeg.</p>
+      </article>
+      <article class="feature">
+        <span class="feature__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg></span>
+        <h3>Rápido</h3>
+        <p>Sem upload e sem fila de servidor: converta vários arquivos em sequência.</p>
+      </article>
+      <article class="feature">
+        <span class="feature__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h3l3-8 4 16 3-8h7" /></svg></span>
+        <h3>Alta fidelidade</h3>
+        <p>Codificador LAME de alta qualidade, até 320 kbps, mantendo título, artista e álbum.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Feito com <a href="https://ffmpegwasm.netlify.app/" target="_blank" rel="noopener">FFmpeg.wasm</a> · Nenhum áudio é enviado para servidores.
+    </div>
+  </footer>
+
+  <!-- Modelo (template) de um item da lista de arquivos — clonado pelo JavaScript -->
+  <template id="fileItemTemplate">
+    <li class="file-item" data-status="pending">
+      <span class="file-item__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
+      </span>
+      <div class="file-item__body">
+        <div class="file-item__row">
+          <span class="file-item__name"></span>
+          <span class="file-item__ext"></span>
+        </div>
+        <div class="file-item__meta">
+          <span class="file-item__size"></span>
+          <span class="file-item__sep">•</span>
+          <span class="file-item__state"></span>
+        </div>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="progress__bar"></span>
+        </div>
+      </div>
+      <div class="file-item__actions">
+        <span class="file-item__pct"></span>
+        <a class="btn btn--success btn--sm file-item__download" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+          Baixar MP3
+        </a>
+        <button class="icon-btn file-item__remove" type="button" aria-label="Remover arquivo" title="Remover">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+    </li>
+  </template>
+
+  <!-- Aplicação (módulos ES) -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

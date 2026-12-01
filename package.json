@@ -1,0 +1,21 @@
+{
+  "name": "conversor-audio-mp3",
+  "version": "1.0.0",
+  "description": "Conversor de áudio para MP3 que roda 100% no navegador com FFmpeg.wasm",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "postinstall": "node scripts/copy-ffmpeg.js",
+    "setup": "node scripts/copy-ffmpeg.js",
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@ffmpeg/core": "^0.12.6",
+    "@ffmpeg/ffmpeg": "^0.12.10"
+  },
+  "license": "MIT"
+}
